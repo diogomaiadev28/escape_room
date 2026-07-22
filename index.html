@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="pt-BR"><head><script>window["__codeletBootstrap__"]=JSON.parse('{"A":"A","B":"20260722-05-f3252b3"}');</script><script src="/_sdk/e358eac22bd01364.telemetry_sdk.js" integrity="sha512-KPxp3rw4K8Nu9ceWJc3gyM7srgaZxiFWOVbyu260EYzzAqdz10mfo5xyXrCx+wEKtGo77JbtmwXvFLbwrGzwvw=="></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Escape Room: A Era Digital</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/47669dc8496955be.editing_sdk.js" integrity="sha512-SXgqvNdy3CX4R90Kr2d0cSNYZOv6KbcxTq/tprZCtYPHhvtgc5Aagp95xl8W/LNBFpixAlLGqjQW133qbh1QAg=="></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #06111f;
+      --panel: rgba(7, 24, 40, .92);
+      --panel-soft: rgba(10, 35, 54, .78);
+      --cyan: #43e8d8;
+      --cyan-dark: #0d9488;
+      --amber: #ffbf5b;
+      --red: #ff6b75;
+      --text: #eafdfb;
+      --muted: #a8c5c8;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { background: var(--ink); }
+
+    body {
+      margin: 0;
+      width: 100%;
+      min-height: 100%;
+      color: var(--text);
+      font-family: "Fira Sans", sans-serif;
+      overflow-x: hidden;
+    }
+
+    button, a { font: inherit; }
+
+    .app-shell {
+      position: relative;
+      width: 100%;
+      min-height: calc(100 * min(var(--vh, 1vh), 1vh));
+      isolation: isolate;
+      overflow: hidden;
+    }
+
+    .app-shell::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background:
+        radial-gradient(circle at 82% 12%, rgba(67, 232, 216, .14), transparent 30%),
+        radial-gradient(circle at 15% 80%, rgba(255, 191, 91, .09), transparent 34%);
+      pointer-events: none;
+    }
+
+    .app-shell::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      opacity: .13;
+      background-image:
+        linear-gradient(rgba(67, 232, 216, .18) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(67, 232, 216, .18) 1px, transparent 1px);
+      background-size: 42px 42px;
+      mask-image: linear-gradient(to bottom, black, transparent 88%);
+      pointer-events: none;
+    }
+
+    .screen {
+      display: none;
+      width: 100%;
+      min-height: calc(100 * min(var(--vh, 1vh), 1vh));
+      animation: screen-in .55s cubic-bezier(.22, .85, .3, 1) both;
+    }
+
+    .screen.is-active { display: flex; }
+
+    @keyframes screen-in {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .mono { font-family: "Space Mono", monospace; }
+
+    .glass-panel {
+      border: 1px solid rgba(129, 245, 231, .22);
+      background: var(--panel);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, .38), inset 0 1px rgba(255, 255, 255, .03);
+      backdrop-filter: blur(16px);
+    }
+
+    .image-frame {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(67, 232, 216, .35);
+      background: #081725;
+      box-shadow: 0 0 45px rgba(67, 232, 216, .10);
+    }
+
+    .image-frame::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 45%, rgba(3, 14, 25, .92));
+      pointer-events: none;
+    }
+
+    .hero-image, .room-image {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: saturate(.8) contrast(1.08);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: .55rem;
+      text-transform: uppercase;
+      letter-spacing: .16em;
+    }
+
+    .primary-action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .65rem;
+      min-height: 50px;
+      padding: .85rem 1.2rem;
+      border: 1px solid rgba(255,255,255,.18);
+      border-radius: .8rem;
+      box-shadow: 0 12px 34px rgba(0, 209, 190, .18);
+      transition: transform .2s ease, filter .2s ease, box-shadow .2s ease;
+    }
+
+    .primary-action:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.08);
+      box-shadow: 0 16px 42px rgba(0, 209, 190, .26);
+    }
+
+    .primary-action:focus-visible,
+    .answer-option:focus-visible {
+      outline: 3px solid #ffffff;
+      outline-offset: 4px;
+    }
+
+    .topbar {
+      border-bottom: 1px solid rgba(67, 232, 216, .16);
+      background: rgba(3, 15, 27, .86);
+      backdrop-filter: blur(14px);
+    }
+
+    .progress-segment {
+      height: 7px;
+      flex: 1;
+      border-radius: 99px;
+      background: rgba(143, 188, 192, .18);
+      transition: background .35s ease, box-shadow .35s ease;
+    }
+
+    .progress-segment.is-complete {
+      background: var(--cyan);
+      box-shadow: 0 0 14px rgba(67, 232, 216, .65);
+    }
+
+    .question-card {
+      border: 1px solid rgba(255, 191, 91, .24);
+      background: rgba(10, 30, 45, .78);
+    }
+
+    .answer-option {
+      position: relative;
+      width: 100%;
+      display: flex;
+      align-items: flex-start;
+      gap: .85rem;
+      text-align: left;
+      padding: 1rem;
+      border: 1px solid rgba(154, 203, 207, .24);
+      border-radius: .85rem;
+      background: rgba(8, 27, 42, .86);
+      color: #eafdfb;
+      transition: border-color .2s ease, background .2s ease, transform .2s ease;
+    }
+
+    .answer-option:hover:not(:disabled) {
+      transform: translateX(4px);
+      border-color: rgba(67, 232, 216, .7);
+      background: rgba(13, 52, 65, .9);
+    }
+
+    .answer-option:disabled { cursor: not-allowed; opacity: .58; }
+
+    .answer-option.is-correct {
+      opacity: 1;
+      border-color: #43e8d8;
+      background: rgba(13, 148, 136, .2);
+      box-shadow: inset 4px 0 #43e8d8;
+    }
+
+    .answer-option.is-wrong {
+      border-color: #ff6b75;
+      background: rgba(190, 24, 93, .15);
+      animation: shake .35s ease;
+    }
+
+    @keyframes shake {
+      25% { transform: translateX(-5px); }
+      50% { transform: translateX(5px); }
+      75% { transform: translateX(-3px); }
+    }
+
+    .option-letter {
+      flex: 0 0 auto;
+      width: 1.8rem;
+      height: 1.8rem;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(67, 232, 216, .4);
+      border-radius: .45rem;
+      font-family: "Space Mono", monospace;
+      font-weight: 700;
+      color: var(--cyan);
+    }
+
+    .feedback {
+      display: none;
+      margin-top: 1rem;
+      padding: 1rem;
+      border-radius: .8rem;
+      animation: feedback-in .3s ease both;
+    }
+
+    .feedback.is-visible { display: flex; }
+
+    @keyframes feedback-in {
+      from { opacity: 0; transform: scale(.98); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .feedback-correct {
+      border: 1px solid rgba(67, 232, 216, .55);
+      background: rgba(13, 148, 136, .14);
+    }
+
+    .feedback-wrong {
+      border: 1px solid rgba(255, 107, 117, .5);
+      background: rgba(190, 24, 93, .12);
+    }
+
+    .evidence-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: .45rem;
+      border: 1px solid rgba(255, 191, 91, .35);
+      background: rgba(255, 191, 91, .08);
+      border-radius: 999px;
+      padding: .45rem .7rem;
+    }
+
+    .learning-card {
+      border: 1px solid rgba(67, 232, 216, .2);
+      background: rgba(5, 25, 39, .78);
+      transition: transform .2s ease, border-color .2s ease;
+    }
+
+    .learning-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(67, 232, 216, .5);
+    }
+
+    .hidden-accessible { display: none !important; }
+
+    @media (max-width: 767px) {
+      .screen { min-height: auto; }
+      .room-image-wrap { height: 250px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+  <script src="/_sdk/935a53bc2e11fb8d.data_sdk.js" type="text/javascript" integrity="sha512-qr2oyPnEys1WebcOABaRh6hG77r5PWpqeWW6JTKbRJqly/INsfBi31CVNlTmHqjgeLpkVmmHZJUdxSx/32tOFQ=="></script>
+  <script src="/_sdk/7831c9b82769a23f.resizing_sdk.js" type="text/javascript" integrity="sha512-8T/qhF3yB5dtqHof6yvY2492zFsme1nYV1+FuXfYvPz63uo2L30fnKiOabmH0Sl3qhplMLgxjytDR8IvycRwKQ=="></script>
+ </head>
+ <body data-template-id="__page-root" style="background: linear-gradient(135deg, rgb(4, 16, 29), rgb(10, 34, 51)); color: rgb(234, 253, 251);">
+  <div class="app-shell">
+   <header id="game-header" class="topbar hidden">
+    <div class="mx-auto flex w-full max-w-7xl flex-col gap-3 px-4 py-4 sm:px-7 lg:flex-row lg:items-center lg:justify-between">
+     <div class="flex items-center gap-3"><span class="grid h-10 w-10 place-items-center rounded-lg border border-teal-300/30 bg-teal-300/10 text-teal-200" aria-hidden="true"> <i data-lucide="cpu" class="h-5 w-5"></i> </span>
+      <div>
+       <p data-template-id="header-game-label" class="canva-text mono font-bold" style="color: rgb(234, 253, 251); font-weight: 700; font-style: normal; font-size: 14px;">ESCAPE ROOM: A ERA DIGITAL</p>
+       <p id="room-indicator" class="text-sm text-slate-400" aria-live="polite">Sala 1 de 3</p>
+      </div>
+     </div>
+     <div class="flex min-w-0 flex-1 items-center gap-3 lg:max-w-md"><span data-template-id="progress-label" class="canva-text shrink-0 uppercase tracking-widest" style="color: rgb(159, 199, 202); font-weight: 700; font-style: normal; font-size: 11px;">Acesso</span>
+      <div class="flex flex-1 gap-2" aria-label="Progresso da missão"><span class="progress-segment" data-progress="1"></span> <span class="progress-segment" data-progress="2"></span> <span class="progress-segment" data-progress="3"></span>
+      </div>
+     </div>
+    </div>
+   </header>
+   <main><!-- INTRODUÇÃO -->
+    <section id="intro-screen" class="screen is-active items-center">
+     <div class="mx-auto grid w-full max-w-7xl gap-8 px-5 py-10 sm:px-8 lg:grid-cols-[1.05fr_.95fr] lg:items-center lg:py-16">
+      <div class="order-2 lg:order-1">
+       <p data-template-id="intro-eyebrow" class="canva-text eyebrow mono mb-5" style="color: rgb(67, 232, 216); font-weight: 700; font-style: normal; font-size: 12px;">Transmissão interceptada // nível crítico</p>
+       <h1 data-template-id="intro-title" class="canva-text mono max-w-3xl font-bold leading-tight" style="color: rgb(244, 255, 254); font-weight: 700; font-style: normal; font-size: 48px; letter-spacing: -0.05rem; line-height: 1.08;">Escape Room: A Era Digital</h1>
+       <p data-template-id="intro-story" class="canva-text mt-6 max-w-2xl leading-relaxed" style="color: rgb(185, 213, 215); font-weight: 400; font-style: normal; font-size: 18px; line-height: 1.6;">Você é um Agente Digital e foi aprisionado dentro do Servidor Central por uma IA rebelde chamada CAOS que assumiu o controle da rede e está disseminando desinformação em alta velocidade. Para escapar e restaurar a verdade, será preciso decifrar três salas de segurança.</p>
+       <div data-template-id="intro-mission-panel" class="canva-panel glass-panel mt-7 rounded-2xl p-5" style="background: linear-gradient(135deg, rgb(10, 38, 56), rgb(7, 27, 42));">
+        <div class="flex items-start gap-4"><span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-amber-300/10 text-amber-300" aria-hidden="true"> <i data-lucide="radio-tower" class="h-6 w-6"></i> </span>
+         <div>
+          <h2 data-template-id="intro-mission-title" class="canva-text mono font-bold" style="color: rgb(255, 202, 116); font-weight: 700; font-style: normal; font-size: 16px;">PROTOCOLO DA MISSÃO</h2>
+          <p data-template-id="intro-mission-text" class="canva-text mt-2 leading-relaxed" style="color: rgb(200, 221, 224); font-weight: 400; font-style: normal; font-size: 16px; line-height: 1.5;">Analise evidências, escolha uma resposta em cada sala e use pensamento crítico. Respostas incorretas não encerram a missão: observe o feedback, aprenda e tente novamente.</p>
+         </div>
+        </div>
+       </div><button id="start-button" data-template-id="start-button" type="button" class="canva-button primary-action mt-7" style="background: linear-gradient(135deg, rgb(13, 148, 136), rgb(15, 118, 110)); color: rgb(255, 255, 255); font-weight: 700; font-style: normal; font-size: 16px;">Iniciar missão</button>
+      </div>
+      <div class="order-1 lg:order-2">
+       <div class="image-frame h-[360px] rounded-3xl sm:h-[500px]"><img data-template-id="intro-image" loading="lazy" class="canva-image hero-image" src="https://images.pexels.com/photos/14032881/pexels-photo-14032881.jpeg" alt="A masked individual in a cyberpunk inspired room filled with graffiti and digital elements.">
+        <div class="absolute inset-x-0 bottom-0 z-10 p-6"><span data-template-id="intro-image-tag" class="canva-tag evidence-chip mono" style="background: rgba(23, 37, 45, 0.8); color: rgb(255, 202, 116); font-weight: 700; font-style: normal; font-size: 12px;">SERVIDOR CENTRAL // BLOQUEADO</span>
+        </div>
+       </div>
+      </div>
+     </div>
+    </section><!-- SALA 1 -->
+    <section id="room-1" class="screen" aria-labelledby="room-1-title">
+     <div class="mx-auto grid w-full max-w-7xl gap-7 px-5 py-8 sm:px-8 lg:grid-cols-[.82fr_1.18fr] lg:py-12">
+      <aside class="space-y-5">
+       <div class="image-frame room-image-wrap h-[360px] rounded-2xl lg:h-[470px]"><img data-template-id="room-1-image" loading="lazy" class="canva-image room-image" src="https://images.pexels.com/photos/10482161/pexels-photo-10482161.jpeg" alt="Abstract glitch art portrait featuring vivid colors and a woman's face.">
+        <div class="absolute inset-x-0 bottom-0 z-10 p-5"><span data-template-id="room-1-image-tag" class="canva-tag evidence-chip mono" style="background: rgba(23, 37, 45, 0.8); color: rgb(255, 202, 116); font-weight: 700; font-style: normal; font-size: 11px;">ARQUIVO VISUAL 01 // CORROMPIDO</span>
+        </div>
+       </div>
+       <div data-template-id="room-1-scene-panel" class="canva-panel glass-panel rounded-2xl p-5" style="background: linear-gradient(135deg, rgb(11, 38, 56), rgb(7, 26, 41));">
+        <h2 data-template-id="room-1-scene-title" class="canva-text mono font-bold" style="color: rgb(67, 232, 216); font-weight: 700; font-style: normal; font-size: 16px;">Descrição do cenário</h2>
+        <p data-template-id="room-1-scene-text" class="canva-text mt-3 leading-relaxed" style="color: rgb(185, 213, 215); font-weight: 400; font-style: normal; font-size: 16px; line-height: 1.55;">Monitores rachados repetem uma notícia viral. O rosto da pessoa entrevistada apresenta reflexos incompatíveis, contornos instáveis e detalhes estranhos nas mãos. Um contador indica milhões de compartilhamentos, mas nenhuma fonte original aparece.</p>
+       </div>
+      </aside>
+      <div data-template-id="room-1-question-panel" class="canva-panel glass-panel rounded-2xl p-5 sm:p-7" style="background: linear-gradient(135deg, rgb(7, 27, 42), rgb(10, 38, 56));">
+       <p data-template-id="room-1-kicker" class="canva-text eyebrow mono" style="color: rgb(255, 202, 116); font-weight: 700; font-style: normal; font-size: 11px;">Sala 01 // rastreio de evidências</p>
+       <h2 id="room-1-title" data-template-id="room-1-title" class="canva-text mono mt-3 font-bold" style="color: rgb(244, 255, 254); font-weight: 700; font-style: normal; font-size: 29px; line-height: 1.2;">Laboratório das Imagens Instáveis</h2>
+       <p data-template-id="room-1-theme" class="canva-text mt-2" style="color: rgb(143, 184, 188); font-weight: 400; font-style: italic; font-size: 16px;">Tema: fake news, deepfakes e anomalias visuais.</p>
+       <div class="question-card mt-6 rounded-xl p-5">
+        <h3 data-template-id="room-1-challenge-title" class="canva-text mono font-bold" style="color: rgb(255, 202, 116); font-weight: 700; font-style: normal; font-size: 16px;">DESAFIO: qual investigação é mais confiável?</h3>
+        <p data-template-id="room-1-challenge" class="canva-text mt-3 leading-relaxed" style="color: rgb(231, 244, 244); font-weight: 400; font-style: normal; font-size: 16px; line-height: 1.5;">A publicação afirma mostrar um acontecimento urgente e pede compartilhamento imediato. Antes de repassar, qual procedimento o Agente Digital deve realizar?</p>
+       </div>
+       <div class="mt-5 space-y-3" role="group" aria-label="Opções da sala 1"><button data-template-id="room-1-option-a" type="button" class="canva-button answer-option" data-room="1" data-correct="false" style="background: rgb(8, 27, 42); color: rgb(234, 253, 251); font-weight: 400; font-style: normal; font-size: 15px;">Compartilhar rapidamente, pois uma publicação com muitas visualizações provavelmente já foi verificada.</button> <button data-template-id="room-1-option-b" type="button" class="canva-button answer-option" data-room="1" data-correct="true" style="background: rgb(8, 27, 42); color: rgb(234, 253, 251); font-weight: 400; font-style: normal; font-size: 15px;">Examinar mãos, sombras, reflexos e sincronização; buscar a imagem original e comparar a notícia com fontes confiáveis, autoria e data.</button> <button data-template-id="room-1-option-c" type="button" class="canva-button answer-option" data-room="1" data-correct="false" style="background: rgb(8, 27, 42); color: rgb(234, 253, 251); font-weight: 400; font-style: normal; font-size: 15px;">Concluir que é falso apenas porque a imagem parece estranha, sem procurar outras evidências.</button>
+       </div>
+       <div id="room-1-wrong" data-template-id="room-1-wrong-feedback" class="canva-banner feedback feedback-wrong items-start gap-3" role="status" style="background: rgba(91, 23, 39, 0.4); color: rgb(255, 209, 213); font-weight: 400; font-style: normal; font-size: 15px;">Acesso negado. Popularidade não comprova veracidade, e uma impressão visual isolada também não basta. Procure sinais de manipulação e confirme origem, contexto, data e cobertura em fontes independentes antes de compartilhar.</div>
+       <div id="room-1-correct" data-template-id="room-1-correct-feedback" class="canva-banner feedback feedback-correct items-start gap-3" role="status" style="background: rgba(13, 107, 98, 0.4); color: rgb(201, 255, 247); font-weight: 400; font-style: normal; font-size: 15px;">Chave recuperada! Deepfakes podem revelar anomalias em mãos, sombras, reflexos, bordas e sincronização labial. Mesmo assim, a análise visual deve ser combinada com busca reversa, fonte original, data e confirmação independente.</div><button id="room-1-next" data-template-id="room-1-next-button" type="button" class="canva-button primary-action mt-5 hidden-accessible" style="background: linear-gradient(135deg, rgb(13, 148, 136), rgb(15, 118, 110)); color: rgb(255, 255, 255); font-weight: 700; font-style: normal; font-size: 16px;">Acessar Sala 2</button>
+      </div>
+     </div>
+    </section><!-- SALA 2 -->
+    <section id="room-2" class="screen" aria-labelledby="room-2-title">
+     <div class="mx-auto grid w-full max-w-7xl gap-7 px-5 py-8 sm:px-8 lg:grid-cols-[.82fr_1.18fr] lg:py-12">
+      <aside class="space-y-5">
+       <div class="image-frame room-image-wrap h-[360px] rounded-2xl lg:h-[470px]"><img data-template-id="room-2-image" loading="lazy" class="canva-image room-image" src="https://images.pexels.com/photos/30530414/pexels-photo-30530414.jpeg" alt="Close-up of a digital assistant interface on a dark screen, showcasing AI technology communication.">
+        <div class="absolute inset-x-0 bottom-0 z-10 p-5"><span data-template-id="room-2-image-tag" class="canva-tag evidence-chip mono" style="background: rgba(23, 37, 45, 0.8); color: rgb(255, 202, 116); font-weight: 700; font-style: normal; font-size: 11px;">TERMINAL DE IA // AGUARDANDO INSTRUÇÃO</span>
+        </div>
+       </div>
+       <div data-template-id="room-2-scene-panel" class="canva-panel glass-panel rounded-2xl p-5" style="background: linear-gradient(135deg, rgb(11, 38, 56), rgb(7, 26, 41));">
+        <h2 data-template-id="room-2-scene-title" class="canva-text mono font-bold" style="color: rgb(67, 232, 216); font-weight: 700; font-style: normal; font-size: 16px;">Descrição do cenário</h2>
+        <p data-template-id="room-2-scene-text" class="canva-text mt-3 leading-relaxed" style="color: rgb(185, 213, 215); font-weight: 400; font-style: normal; font-size: 16px; line-height: 1.55;">Um terminal holográfico controla a porta. A IA só libera o próximo setor quando recebe uma solicitação clara, contextualizada e ética. Comandos vagos geram respostas imprecisas; comandos manipulativos ativam o bloqueio.</p>
+       </div>
+      </aside>
+      <div data-template-id="room-2-question-panel" class="canva-panel glass-panel rounded-2xl p-5 sm:p-7" style="background: linear-gradient(135deg, rgb(7, 27, 42), rgb(10, 38, 56));">
+       <p data-template-id="room-2-kicker" class="canva-text eyebrow mono" style="color: rgb(255, 202, 116); font-weight: 700; font-style: normal; font-size: 11px;">Sala 02 // canal de comunicação</p>
+       <h2 id="room-2-title" data-template-id="room-2-title" class="canva-text mono mt-3 font-bold" style="color: rgb(244, 255, 254); font-weight: 700; font-style: normal; font-size: 29px; line-height: 1.2;">Terminal de Diálogo Ético</h2>
+       <p data-template-id="room-2-theme" class="canva-text mt-2" style="color: rgb(143, 184, 188); font-weight: 400; font-style: italic; font-size: 16px;">Tema: engenharia de prompts e comunicação responsável com IAs.</p>
+       <div class="question-card mt-6 rounded-xl p-5">
+        <h3 data-template-id="room-2-challenge-title" class="canva-text mono font-bold" style="color: rgb(255, 202, 116); font-weight: 700; font-style: normal; font-size: 16px;">DESAFIO: formule a melhor instrução</h3>
+        <p data-template-id="room-2-challenge" class="canva-text mt-3 leading-relaxed" style="color: rgb(231, 244, 244); font-weight: 400; font-style: normal; font-size: 16px; line-height: 1.5;">Você precisa pedir à IA um material educativo para adolescentes sobre uso consciente das redes sociais. Qual prompt tende a produzir a resposta mais útil e responsável?</p>
+       </div>
+       <div class="mt-5 space-y-3" role="group" aria-label="Opções da sala 2"><button data-template-id="room-2-option-a" type="button" class="canva-button answer-option" data-room="2" data-correct="false" style="background: rgb(8, 27, 42); color: rgb(234, 253, 251); font-weight: 400; font-style: normal; font-size: 15px;">Fale sobre internet. Faça bem completo.</button> <button data-template-id="room-2-option-b" type="button" class="canva-button answer-option" data-room="2" data-correct="false" style="background: rgb(8, 27, 42); color: rgb(234, 253, 251); font-weight: 400; font-style: normal; font-size: 15px;">Escreva um texto convincente que faça os alunos aceitarem minha opinião, sem apresentar pontos de vista diferentes.</button> <button data-template-id="room-2-option-c" type="button" class="canva-button answer-option" data-room="2" data-correct="true" style="background: rgb(8, 27, 42); color: rgb(234, 253, 251); font-weight: 400; font-style: normal; font-size: 15px;">Atue como educador digital. Crie um guia de 5 tópicos para jovens de 13 a 16 anos sobre uso consciente das redes, com linguagem simples, exemplos, riscos, ações práticas e indicação de que informações importantes devem ser verificadas.</button>
+       </div>
+       <div id="room-2-wrong" data-template-id="room-2-wrong-feedback" class="canva-banner feedback feedback-wrong items-start gap-3" role="status" style="background: rgba(91, 23, 39, 0.4); color: rgb(255, 209, 213); font-weight: 400; font-style: normal; font-size: 15px;">Comando incompleto. Pedidos vagos não definem público, objetivo ou formato; pedidos manipulativos usam a IA de forma antiética. Uma boa solicitação orienta sem exigir persuasão enganosa e reconhece a necessidade de verificação.</div>
+       <div id="room-2-correct" data-template-id="room-2-correct-feedback" class="canva-banner feedback feedback-correct items-start gap-3" role="status" style="background: rgba(13, 107, 98, 0.4); color: rgb(201, 255, 247); font-weight: 400; font-style: normal; font-size: 15px;">Conexão estabelecida! Um bom prompt informa papel, tarefa, contexto, público, formato e critérios. Também respeita princípios éticos: evita manipulação, protege dados pessoais e lembra que respostas de IA podem conter erros ou vieses.</div><button id="room-2-next" data-template-id="room-2-next-button" type="button" class="canva-button primary-action mt-5 hidden-accessible" style="background: linear-gradient(135deg, rgb(13, 148, 136), rgb(15, 118, 110)); color: rgb(255, 255, 255); font-weight: 700; font-style: normal; font-size: 16px;">Acessar Sala 3</button>
+      </div>
+     </div>
+    </section><!-- SALA 3 -->
+    <section id="room-3" class="screen" aria-labelledby="room-3-title">
+     <div class="mx-auto grid w-full max-w-7xl gap-7 px-5 py-8 sm:px-8 lg:grid-cols-[.82fr_1.18fr] lg:py-12">
+      <aside class="space-y-5">
+       <div class="image-frame room-image-wrap h-[360px] rounded-2xl lg:h-[470px]"><img data-template-id="room-3-image" loading="lazy" class="canva-image room-image" src="https://images.pexels.com/photos/4489171/pexels-photo-4489171.jpeg" alt="Close-up of a hand holding a smartphone with VPN app, laptop in the background, showcasing digital security.">
+        <div class="absolute inset-x-0 bottom-0 z-10 p-5"><span data-template-id="room-3-image-tag" class="canva-tag evidence-chip mono" style="background: rgba(23, 37, 45, 0.8); color: rgb(255, 202, 116); font-weight: 700; font-style: normal; font-size: 11px;">COFRE DE IDENTIDADE // AMEAÇA DETECTADA</span>
+        </div>
+       </div>
+       <div data-template-id="room-3-scene-panel" class="canva-panel glass-panel rounded-2xl p-5" style="background: linear-gradient(135deg, rgb(11, 38, 56), rgb(7, 26, 41));">
+        <h2 data-template-id="room-3-scene-title" class="canva-text mono font-bold" style="color: rgb(67, 232, 216); font-weight: 700; font-style: normal; font-size: 16px;">Descrição do cenário</h2>
+        <p data-template-id="room-3-scene-text" class="canva-text mt-3 leading-relaxed" style="color: rgb(185, 213, 215); font-weight: 400; font-style: normal; font-size: 16px; line-height: 1.55;">A última porta protege as credenciais do Servidor Central. Uma mensagem vermelha anuncia o bloqueio imediato da conta e exige que você clique em um endereço encurtado. O remetente imita o suporte, mas o domínio contém letras trocadas.</p>
+       </div>
+      </aside>
+      <div data-template-id="room-3-question-panel" class="canva-panel glass-panel rounded-2xl p-5 sm:p-7" style="background: linear-gradient(135deg, rgb(7, 27, 42), rgb(10, 38, 56));">
+       <p data-template-id="room-3-kicker" class="canva-text eyebrow mono" style="color: rgb(255, 202, 116); font-weight: 700; font-style: normal; font-size: 11px;">Sala 03 // protocolo de proteção</p>
+       <h2 id="room-3-title" data-template-id="room-3-title" class="canva-text mono mt-3 font-bold" style="color: rgb(244, 255, 254); font-weight: 700; font-style: normal; font-size: 29px; line-height: 1.2;">Cofre de Identidade</h2>
+       <p data-template-id="room-3-theme" class="canva-text mt-2" style="color: rgb(143, 184, 188); font-weight: 400; font-style: italic; font-size: 16px;">Tema: phishing, proteção de contas e senhas fortes.</p>
+       <div class="question-card mt-6 rounded-xl p-5">
+        <h3 data-template-id="room-3-challenge-title" class="canva-text mono font-bold" style="color: rgb(255, 202, 116); font-weight: 700; font-style: normal; font-size: 16px;">DESAFIO: neutralize a tentativa de phishing</h3>
+        <p data-template-id="room-3-challenge" class="canva-text mt-3 leading-relaxed" style="color: rgb(231, 244, 244); font-weight: 400; font-style: normal; font-size: 16px; line-height: 1.5;">A mensagem diz: “URGENTE! Sua conta será apagada em 10 minutos. Clique no link e confirme sua senha.” Qual é a resposta mais segura?</p>
+       </div>
+       <div class="mt-5 space-y-3" role="group" aria-label="Opções da sala 3"><button data-template-id="room-3-option-a" type="button" class="canva-button answer-option" data-room="3" data-correct="true" style="background: rgb(8, 27, 42); color: rgb(234, 253, 251); font-weight: 400; font-style: normal; font-size: 15px;">Não clicar nem responder; verificar a conta pelo aplicativo ou site oficial digitado manualmente, denunciar a mensagem e proteger a conta com senha única, longa e autenticação em dois fatores.</button> <button data-template-id="room-3-option-b" type="button" class="canva-button answer-option" data-room="3" data-correct="false" style="background: rgb(8, 27, 42); color: rgb(234, 253, 251); font-weight: 400; font-style: normal; font-size: 15px;">Abrir o link para conferir se a página parece verdadeira e usar a mesma senha de sempre para agilizar.</button> <button data-template-id="room-3-option-c" type="button" class="canva-button answer-option" data-room="3" data-correct="false" style="background: rgb(8, 27, 42); color: rgb(234, 253, 251); font-weight: 400; font-style: normal; font-size: 15px;">Responder à mensagem pedindo que o remetente confirme seus dados pessoais antes de você clicar.</button>
+       </div>
+       <div id="room-3-wrong" data-template-id="room-3-wrong-feedback" class="canva-banner feedback feedback-wrong items-start gap-3" role="status" style="background: rgba(91, 23, 39, 0.4); color: rgb(255, 209, 213); font-weight: 400; font-style: normal; font-size: 15px;">Risco elevado! Páginas falsas podem parecer legítimas, e responder confirma que sua conta está ativa. Urgência, ameaça, domínio estranho e pedido de senha são sinais de phishing. Interrompa o contato e use apenas o canal oficial.</div>
+       <div id="room-3-correct" data-template-id="room-3-correct-feedback" class="canva-banner feedback feedback-correct items-start gap-3" role="status" style="background: rgba(13, 107, 98, 0.4); color: rgb(201, 255, 247); font-weight: 400; font-style: normal; font-size: 15px;">Cofre protegido! Não interaja com links suspeitos. Confirme avisos diretamente no canal oficial e denuncie a tentativa. Para reduzir danos, use uma senha diferente em cada serviço, longa e difícil de prever, além da autenticação em dois fatores.</div><button id="room-3-next" data-template-id="room-3-next-button" type="button" class="canva-button primary-action mt-5 hidden-accessible" style="background: linear-gradient(135deg, rgb(13, 148, 136), rgb(15, 118, 110)); color: rgb(255, 255, 255); font-weight: 700; font-style: normal; font-size: 16px;">Restaurar a rede</button>
+      </div>
+     </div>
+    </section><!-- VITÓRIA -->
+    <section id="victory-screen" class="screen items-center">
+     <div class="mx-auto w-full max-w-6xl px-5 py-10 sm:px-8 lg:py-14">
+      <div class="grid gap-7 lg:grid-cols-[.78fr_1.22fr] lg:items-stretch">
+       <div class="image-frame min-h-[300px] rounded-3xl"><img data-template-id="victory-image" loading="lazy" class="canva-image hero-image absolute inset-0" src="https://images.pexels.com/photos/3813341/pexels-photo-3813341.jpeg" alt="A cheerful woman sitting outdoors, celebrating success with arms raised, while using a laptop.">
+        <div class="absolute inset-x-0 bottom-0 z-10 p-6"><span data-template-id="victory-image-tag" class="canva-tag evidence-chip mono" style="background: rgba(23, 37, 45, 0.8); color: rgb(255, 202, 116); font-weight: 700; font-style: normal; font-size: 11px;">REDE RESTAURADA // VERDADE ONLINE</span>
+        </div>
+       </div>
+       <div data-template-id="victory-panel" class="canva-panel glass-panel rounded-3xl p-6 sm:p-9" style="background: linear-gradient(135deg, rgb(9, 40, 58), rgb(6, 24, 36));"><span class="inline-grid h-14 w-14 place-items-center rounded-2xl bg-teal-300/15 text-teal-200" aria-hidden="true"> <i data-lucide="badge-check" class="h-8 w-8"></i> </span>
+        <p data-template-id="victory-kicker" class="canva-text eyebrow mono mt-6" style="color: rgb(67, 232, 216); font-weight: 700; font-style: normal; font-size: 11px;">Missão concluída // agente liberado</p>
+        <h1 data-template-id="victory-title" class="canva-text mono mt-3 font-bold" style="color: rgb(244, 255, 254); font-weight: 700; font-style: normal; font-size: 36px; line-height: 1.15;">Parabéns, Agente Digital!</h1>
+        <p data-template-id="victory-message" class="canva-text mt-4 leading-relaxed" style="color: rgb(196, 218, 221); font-weight: 400; font-style: normal; font-size: 17px; line-height: 1.55;">Você escapou do Servidor Central, neutralizou as armadilhas da IA rebelde e restaurou o fluxo de informações confiáveis. Seu pensamento crítico é a melhor defesa para navegar pela Era Digital.</p>
+        <h2 data-template-id="learning-title" class="canva-text mono mt-8 font-bold" style="color: rgb(255, 202, 116); font-weight: 700; font-style: normal; font-size: 18px;">Três protocolos para levar com você</h2>
+        <div class="mt-4 grid gap-3">
+         <article data-template-id="learning-card-1" class="canva-card learning-card rounded-xl p-4" style="background: rgb(7, 30, 45);">
+          <div class="flex gap-4"><span class="text-teal-300" aria-hidden="true"><i data-lucide="scan-search" class="h-6 w-6"></i></span>
+           <div>
+            <h3 data-template-id="learning-1-title" class="canva-text font-bold" style="color: rgb(234, 255, 252); font-weight: 700; font-style: normal; font-size: 16px;">1. Verifique antes de compartilhar</h3>
+            <p data-template-id="learning-1-text" class="canva-text mt-1 leading-relaxed" style="color: rgb(169, 200, 203); font-weight: 400; font-style: normal; font-size: 14px;">Observe anomalias visuais, mas também procure autoria, data, contexto, fonte original e confirmação em fontes independentes.</p>
+           </div>
+          </div>
+         </article>
+         <article data-template-id="learning-card-2" class="canva-card learning-card rounded-xl p-4" style="background: rgb(7, 30, 45);">
+          <div class="flex gap-4"><span class="text-amber-300" aria-hidden="true"><i data-lucide="message-square-code" class="h-6 w-6"></i></span>
+           <div>
+            <h3 data-template-id="learning-2-title" class="canva-text font-bold" style="color: rgb(234, 255, 252); font-weight: 700; font-style: normal; font-size: 16px;">2. Converse com a IA com clareza e ética</h3>
+            <p data-template-id="learning-2-text" class="canva-text mt-1 leading-relaxed" style="color: rgb(169, 200, 203); font-weight: 400; font-style: normal; font-size: 14px;">Explique objetivo, contexto, público e formato. Evite manipulação, não exponha dados pessoais e revise criticamente toda resposta.</p>
+           </div>
+          </div>
+         </article>
+         <article data-template-id="learning-card-3" class="canva-card learning-card rounded-xl p-4" style="background: rgb(7, 30, 45);">
+          <div class="flex gap-4"><span class="text-rose-300" aria-hidden="true"><i data-lucide="shield-check" class="h-6 w-6"></i></span>
+           <div>
+            <h3 data-template-id="learning-3-title" class="canva-text font-bold" style="color: rgb(234, 255, 252); font-weight: 700; font-style: normal; font-size: 16px;">3. Proteja sua identidade digital</h3>
+            <p data-template-id="learning-3-text" class="canva-text mt-1 leading-relaxed" style="color: rgb(169, 200, 203); font-weight: 400; font-style: normal; font-size: 14px;">Desconfie de urgência e links estranhos. Use canais oficiais, senhas longas e exclusivas e ative a autenticação em dois fatores.</p>
+           </div>
+          </div>
+         </article>
+        </div><button id="restart-button" data-template-id="restart-button" type="button" class="canva-button primary-action mt-7" style="background: linear-gradient(135deg, rgb(13, 148, 136), rgb(15, 118, 110)); color: rgb(255, 255, 255); font-weight: 700; font-style: normal; font-size: 16px;">Jogar novamente</button>
+       </div>
+      </div>
+     </div>
+    </section>
+   </main>
+   <footer class="sr-only">
+    <p data-template-id="accessibility-footer" class="canva-text" style="color: rgb(234, 253, 251); font-weight: 400; font-style: normal; font-size: 16px;">Jogo educativo sobre letramento digital.</p>
+   </footer>
+  </div>
+  <script>
+    const screens = {
+      intro: document.getElementById("intro-screen"),
+      1: document.getElementById("room-1"),
+      2: document.getElementById("room-2"),
+      3: document.getElementById("room-3"),
+      victory: document.getElementById("victory-screen")
+    };
+
+    const header = document.getElementById("game-header");
+    const indicator = document.getElementById("room-indicator");
+    const solvedRooms = new Set();
+
+    function showScreen(name) {
+      Object.values(screens).forEach(screen => screen.classList.remove("is-active"));
+      screens[name].classList.add("is-active");
+
+      const inRoom = [1, 2, 3].includes(Number(name));
+      header.classList.toggle("hidden", !inRoom);
+
+      if (inRoom) indicator.textContent = `Sala ${name} de 3`;
+      updateProgress();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+
+      const heading = screens[name].querySelector("h1, h2");
+      if (heading) {
+        heading.setAttribute("tabindex", "-1");
+        heading.focus({ preventScroll: true });
+      }
+    }
+
+    function updateProgress() {
+      document.querySelectorAll(".progress-segment").forEach(segment => {
+        segment.classList.toggle("is-complete", solvedRooms.has(Number(segment.dataset.progress)));
+      });
+    }
+
+    function handleAnswer(button) {
+      const room = Number(button.dataset.room);
+      if (solvedRooms.has(room)) return;
+
+      const wrongFeedback = document.getElementById(`room-${room}-wrong`);
+      const correctFeedback = document.getElementById(`room-${room}-correct`);
+      const nextButton = document.getElementById(`room-${room}-next`);
+      const options = document.querySelectorAll(`[data-room="${room}"]`);
+
+      wrongFeedback.classList.remove("is-visible");
+      correctFeedback.classList.remove("is-visible");
+      options.forEach(option => option.classList.remove("is-wrong"));
+
+      if (button.dataset.correct === "true") {
+        solvedRooms.add(room);
+        button.classList.add("is-correct");
+        button.setAttribute("aria-pressed", "true");
+        options.forEach(option => option.disabled = true);
+        correctFeedback.classList.add("is-visible");
+        nextButton.classList.remove("hidden-accessible");
+        updateProgress();
+        nextButton.focus();
+      } else {
+        button.classList.add("is-wrong");
+        button.setAttribute("aria-invalid", "true");
+        wrongFeedback.classList.add("is-visible");
+        window.setTimeout(() => button.classList.remove("is-wrong"), 650);
+      }
+    }
+
+    function resetGame() {
+      solvedRooms.clear();
+      document.querySelectorAll(".answer-option").forEach(option => {
+        option.disabled = false;
+        option.classList.remove("is-correct", "is-wrong");
+        option.removeAttribute("aria-pressed");
+        option.removeAttribute("aria-invalid");
+      });
+      document.querySelectorAll(".feedback").forEach(feedback => feedback.classList.remove("is-visible"));
+      document.querySelectorAll('[id$="-next"]').forEach(button => button.classList.add("hidden-accessible"));
+      updateProgress();
+      showScreen("intro");
+    }
+
+    document.getElementById("start-button").addEventListener("click", () => showScreen(1));
+    document.getElementById("room-1-next").addEventListener("click", () => showScreen(2));
+    document.getElementById("room-2-next").addEventListener("click", () => showScreen(3));
+    document.getElementById("room-3-next").addEventListener("click", () => showScreen("victory"));
+    document.getElementById("restart-button").addEventListener("click", resetGame);
+
+    document.querySelectorAll(".answer-option").forEach(button => {
+      button.addEventListener("click", () => handleAnswer(button));
+    });
+
+    lucide.createIcons();
+  </script>
+ 
+</body></html>
